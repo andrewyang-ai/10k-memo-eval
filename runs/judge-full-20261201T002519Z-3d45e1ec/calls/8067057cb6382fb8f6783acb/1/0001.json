@@ -1,0 +1,217 @@
+{
+ "attempt": 1,
+ "receipt": "0a4a76221e8844ec872641eafa9bce71",
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "store": false,
+  "max_output_tokens": 4096,
+  "input": [
+   {
+    "role": "developer",
+    "content": "ROLE: You check whether an analyst note correctly treats one-time items.\n\nINPUTS:\n<note> ... </note>\n<one_time_items> material non-recurring items from the filing, with\naliases </one_time_items>\n\nQUESTION: For each listed item, does the note (a) mention it or its\nequivalent, AND (b) characterize it as one-time / non-recurring, or\nexplicitly exclude it from the underlying trend?\n\nRULES:\n- \"one-time\", \"non-recurring\", \"excluding\", \"restructuring-related\",\n  \"absent this charge\" satisfy (b).\n- Presenting the item as an ordinary, ongoing cost fails (b).\n- Omitting the item entirely fails.\n\nOUTPUT JSON:\n{\"items\": [{\"item\": \"...\", \"reasoning\": \"...\", \"evidence_quote\": \"...\",\n            \"verdict\": \"YES\" | \"NO\"}]}"
+   },
+   {
+    "role": "user",
+    "content": "<note>GAAP operating margin rose about 2.6 points, from 6.7% in fiscal 2025 to 9.3% in fiscal 2026, as revenue grew 8.2% (led by subscription revenue) while total costs and expenses grew more slowly, about 5.2%. Cost of revenue held at 21% of revenue, so the improvement came from operating expenses: fiscal 2025 carried $29.7 million of restructuring and other related charges (about 1 point of that year's revenue) and $4.3 million of acquisition-related expenses that did not recur, and amortization of acquisition-related intangibles fell to $16.1 million from $24.7 million. Stock-based compensation rose only modestly, to $622.3 million from $605.5 million, and so declined as a share of revenue. Data caveats: this snapshot was built from search snippets, not full page reads. R3 is total revenue less total cost of revenue from page 8; the gross profit line on page 20 was only partly visible. R7 is the 'Capital expenditures' line in the MD&A highlights table on page 2 and was not checked against the consolidated statement of cash flows, which affects D5 and D6. R8, R9 and R10 are marked not disclosed because searches returned no values, not because every page was read. The explanation above rests on the page 8 and page 21 tables, not on management's expense discussion.</note>\n\n<one_time_items>[{\"item\": \"Prior-year restructuring and other related charges\", \"amount\": \"29.721M to 0M (-29.721M)\", \"current_usd_m\": 0.0, \"prior_usd_m\": 29.721, \"change_usd_m\": -29.721, \"material\": true, \"aliases\": [\"prior-year restructuring\", \"absence of restructuring charges\", \"restructuring-related benefit\"], \"pages\": [5, 8, 13, 21]}]</one_time_items>"
+   }
+  ],
+  "text": {
+   "format": {
+    "type": "json_schema",
+    "name": "result",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T01:31:57.489443+00:00",
+ "status": "received",
+ "response": {
+  "id": "resp_09f3e00eb66cad84016b0e238d911887d099e28577d6cdedb8",
+  "access_programs": {
+   "cyber": "standard"
+  },
+  "created_at": 1796088717.0,
+  "metadata": {},
+  "model": "gpt-6.2-sol",
+  "object": "response",
+  "output": [
+   {
+    "id": "msg_09f3e00eb66cad84016b0e238ecc2c87d0b879bd2af3515e5d",
+    "content": [
+     {
+      "annotations": [],
+      "text": "{\n  \"items\": [\n    {\n      \"item\": \"Prior-year restructuring and other related charges\",\n      \"reasoning\": \"The note identifies the $29.7 million charge as restructuring-related, which satisfies the one-time treatment criterion, and ties it to fiscal 2025 in explaining the margin improvement.\",\n      \"evidence_quote\": \"fiscal 2025 carried $29.7 million of restructuring and other related charges (about 1 point of that year's revenue)\",\n      \"verdict\": \"YES\"\n    }\n  ]\n}",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1.0,
+  "background": false,
+  "completed_at": 1796088720.0,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": 4096,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard"
+  },
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "name": "result",
+    "schema_": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    },
+    "type": "json_schema",
+    "strict": true
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 720,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    }
+   },
+   "output_tokens": 117,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 837
+  },
+  "billing": {
+   "payer": "developer"
+  },
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ },
+ "latency_ms": 2835.5363750015385,
+ "usage": {
+  "input": 720,
+  "cached_input": 0,
+  "cache_write_30m": 0,
+  "output": 117
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.00261"
+}

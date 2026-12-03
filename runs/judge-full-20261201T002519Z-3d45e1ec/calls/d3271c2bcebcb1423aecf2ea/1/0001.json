@@ -1,0 +1,226 @@
+{
+ "attempt": 1,
+ "receipt": "47e2851c456d45b38cc2df34add62968",
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "store": false,
+  "max_output_tokens": 4096,
+  "input": [
+   {
+    "role": "developer",
+    "content": "ROLE: You verify whether an analyst note is fully supported by a 10-K excerpt.\n\nINPUTS:\n<source_excerpt>[filing text removed for publication: 47 chars]</source_excerpt>\n<note> ... </note>\n\nSTEP 1. List every factual claim in the note, one per line, including each\nnumber and each causal statement (\"X drove Y\").\n\nSTEP 2. Label each claim:\n  SUPPORTED: stated in the excerpt, or directly calculable from its figures.\n  UNSUPPORTED: absent from the excerpt, contradicts it, or relies on outside\n               knowledge (even if true in the real world).\n  INSUFFICIENT_EVIDENCE: the claim refers to a specific part of the filing\n               that is NOT in this excerpt (e.g. it cites a page, note or\n               table you were not given), so you cannot check it either way.\n               Use this ONLY in that case. If the claim could have been\n               supported by the excerpt and is not, it is UNSUPPORTED.\n\nRULES:\n- Paraphrase is fine. Judge meaning, not wording.\n- A number matches if it equals the source when rounded to the precision the\n  note uses (\"~$40M\" matches $39.6M; \"$45M\" does not).\n- Period and unit must match (FY2026 vs FY2025; thousands vs millions).\n- A causal claim is SUPPORTED only if the filing itself presents it as a\n  cause. If the filing says \"operating expenses fell\" and separately\n  \"headcount fell\" without linking them, \"margin rose due to headcount cuts\"\n  is UNSUPPORTED.\n\nNOT FAILURES: omitting drivers, brevity, style, ordering.\n\nOUTPUT JSON:\n{\"claims\": [{\"claim\": \"...\", \"reasoning\": \"...\", \"evidence_quote\": \"...\",\n             \"verdict\": \"YES\" | \"NO\" | \"INSUFFICIENT_EVIDENCE\"}]}\n             // YES = SUPPORTED, NO = UNSUPPORTED"
+   },
+   {
+    "role": "user",
+    "content": "[filing quote removed for publication: 699 chars]"
+   }
+  ],
+  "text": {
+   "format": {
+    "type": "json_schema",
+    "name": "result",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "claims": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "claim": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO",
+           "INSUFFICIENT_EVIDENCE"
+          ]
+         }
+        },
+        "required": [
+         "claim",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "claims"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T01:31:01.993000+00:00",
+ "status": "received",
+ "response": {
+  "id": "resp_00acba94b096f283016b0e23561b7087d095ec23ab8b5c14ae",
+  "access_programs": {
+   "cyber": "standard"
+  },
+  "created_at": 1796088662.0,
+  "metadata": {},
+  "model": "gpt-6.2-sol",
+  "object": "response",
+  "output": [
+   {
+    "id": "rs_00acba94b096f283016b0e2359e6c087d08aa3b1b337524fe8",
+    "summary": [],
+    "type": "reasoning",
+    "content": [],
+    "encrypted_content": "gAAAAABrDiNZnXYE2TNehems5MbqxHNR9slZjylNXdVQJIdpQeVJbu0CU4T7Irmr-KST_BvEDGg9HVffOL7YdhLbCWuAgOA00CTExQEcYHGiI1LwTwk3o-qTZ8lMbdcqqIYPC2wpvC1iaQBjWYluQryFnULWDTSq792bb8nAsM7-ScMoTIZDLHepnYycsrYbAvUV8J1RmFlvW8wXF8646pUYGpePdjNhR9Hd6qhVz9T6_0rraEFplJJPJ7WN-DsLPqR733UwRGWKbB6bte2c2zdDyLo6LIdRXvrr0zCD346MU40q9tyf7YLGatsTfuZFppzUa9fFVzwBWbipJOBn4hknAb97gOfcOqIwQ0l6j-GdiKFLZyLeCxYe_3L3EHpXqDAf8Ly4Xlnan7_73lmbtQoAVl11oiArH1eztPUUGQo45jAM64BkhLY3jJDr1LUUPH3GaRDWqC_E-2uJ4hvc-owEVx_Rrq5BdF3blI6QATXxIvsDrA7oez-BnFzqTt34pOpKhZZqvOfJdcdrE1X_saqjHIfjcWhiTdyWNssDnYw2y-5UKezDQpO03vy5Mxst7jYsU3vzg1yEsLg2UxisjfxloCEwcO3z96h5Z7lXksgm3ZOTfUZAdIf9G7NU4DI-qm8k2YZ_eZbSu-5eBy7Lw7yku_aPP_WXxUSsQSK8sth_5RYlw2DRP3aH7mO10txCBORGRrhRbyRH6kchnoJlqQrk3k1yF9pCceVq2eE19QE9PYcPyy6NrJvrqvYUZ_gsf76kzHpO0ZNOzWtEaiJxKfKlCbGQ_X2izygIP2qNy-NuKBdlQAQnRzJEOR0m9scTj1H5pBwT3_GW0hySfG_0UygNAmkYDUrRsRYlZcScV9cv3aVlkFMS69DM6QXTFysaczsY-iT5yi8_5vd5hnfskmeNFKqXnQQ4wLaxIaDKLWXf0ZXp9TdsHHC0tMEIA0DIETrU7w9M-TKXnpQjHZ_0s_bxoEtBqRoaZshKLioqWOaEVXBEX1oNsoa42QfF9y4x29VKrHCr3Izml9xXvVczHjd-mFbe88Pi63Bqk9CC2k0ep34Q9cHBZ5WKuhf4ZJ8MAaoRye5x3bRNGTvD1X2Uk1VCwxQQfCrilyjoqkTJlUA_mrLGEnyfOUPeQqGi9IEpQ4BCI7BlaAJJE3FMNlRKPvjPXcCbJxVOgkMX5c_bHLzZEabLYHJAf16McuZFFqzbSKxF0l6hRk35hz33iS0ZNiAUYRwVu5C9cEIrj2cdv2KlwEkoFtszvQHMah0n87B99eXgjAQAgRjIQOSJjLbfwrcedIOuSzKRfJU4dcYnxSM2kFjXOpfSESmoq2ik_Z3_PwYsQiFu7vLHxlBMasHw-nGAv4VGS5t3YJN3gk5r6c5_JSM8giP530bHhtRc71NLdKFgxvvESCs2TGctMQ8AqHC_kH5DLh6guUVGFgLjHUkCMbB8NTup_pJxkOeDVcb8uhUCpEVR72xpcONWSURHsAebQyI_tmURquqNbr_FVnlRPuqhjUqPPBYvQTjJzfMTp63megGEJnKFs6GdOQ0Ei3gvjF54nlKpG8TAPGbFdaqfGcDcUl0dN59eLa9OFtXs9OvQVINSDVQJzV6m1jG21A-nQ6cmt6IStrMpnIHkW8xIGhUFyAnizCA31ApzcXyYI-ttFsnHAUvGdYO7gPbR9LZdon9qp_RhmmWfU_JLf4w5Ep2XkBoDRegJY1O5W-O3T2aFbRi-40sqUm14BPacYInFwoJOl6mCUTsmMceiU72T5r9rUBI4l661bsnlYr2AQZLt7rl9vLANe1SmSF5fCZSjeV2VmkNRyfof1rMBDBQiRPfVcZv7m9bXv-O6xm_NbNfTLyKi2_WR3UAqMmIiDrH4CL1qcXK-isaVIaU5VWDnRmpvj2CqJ6XvvK6FAbK0ucYwFqFlMkOciDAVPN9G_8OpoJebheZhBWSZGvDsuEgE8qilZ977CtVISOPRMQJBgy1KMcJ3DUOhk86FRtaJAs8S1unuPZZRDMPIRq2LIRBly09J29vBnInwNPy-tyis5P3zdTkx2ErCIDOLFrESaln4buk2rernYTMi7wk8AmXieXQl33vXxWeLkMNQJ9DPrjKdhvM_QVylxbqDAngQ6lTZl151cFwjOflCtsXdaIH7kBeLdvWMmvx1y4M6M7h2iAG7fXja8kW-b2XRGEYnmoSGPgy8JAYXL6jf88tLddGYu_Tg8O7-eAExTLPk_5J1ZnZrmHzB6Wvty6NiIUbVgH4ah0cmy-J0WF4odauyuR_qRhPnK25Q6in93cMnbKNL_hN1_pSf4r3BbuYKZeqbj_cAGp2Um0NhMF9UH84zvrHIBNI14Z7xDo9w3go5QqGsPpTTYXy8XH5P1xyX0K9Pc8fN73K1tYAVRs6o8tRdItihFdUX5Wr84Mp2rpSDGVYieRL8WmploHIBfEPOEGRVTr0UKJDduFHoUPzItPAvbrwPSoSoTK-CvwVvnBtkfNjL52hw5-q2Z-8bB0Ap8FYj_SBDZnNUX1Cb9oCISPMP5-iB_RVmFmTQEB1RHclogJWKC9taQXy3GRD81XiyGSWUkd7WAqGQYiVgWesb8ULI9on_LGH5VBPft7kQCC6-Zc7uG8A25JlPSlvE5gZ-QFOM6eJJo84ykoMuzYhMRyZJE0JlQh_9wneAVDqI4W8z8Q5CPAGBcTRRg49YlrkYGieq8QO0f0H3LvS2TiaotBLTQjKbHlelKPozw1Q3poGpAwmt6XumLDoG3qG1fbfNcluQkzhW3-Gldg-krxOdaKbjQNuB2ZyffHvw3TXxD_Pkdy6L-ncPovtwTlB9XWfQzBE3gGL_o2vY8WAgXu74zWAX-qL5cu0HuZaASBai6sGHouTqpV7eXJss_VPll70QwY2HnYWHNzeH-EmP_sisrEY2lRQ08wLwCMRBFTINMV-9mU7ujs6SxwpdPH78_mAscAhVevyXvjv0WMhths9VVQlqGrZyn19oX5bwnMX_gk62-rA_ZE1-riJHsbMTByKfYCamWtpSIAO0cs9qyaZylQSwq75wiOQB75ezjY1jvEw_2t8aL87bEcCggFz4BmUvTWn3CFt5PASTpNlWmLbcZvO-3wJFpwQJGA-l25J9ix8ddvOH_9ivIPHWr_99QkR-KUniPAjr1ooZ4XcqWUXNOq8lWt1vYlv0tZ0-2sgbNTeBUa7r_O1ZCynE0HqstqEp3Ez1B7XKGF5-Ay2eynxKuDgXG6hsGn5Dh46yOHDlBcz5oC7nHjhQSXgLjkztjbpMdyXz98ehuue_FFR5JzKvwf5LvQPHyG4sTssz-_U-zr4dwU3iaD5lZJdjb5-V7xTiSTI9SAEm_h7SqhFO0YkO-UEeAUcNXRotX0qRlMymTxH47Gis5X0wV9e10pHRHN9E3lSJmmDR7A0_ofKFX2gtwynJJ358uimxtugi01JhHTnBvpH2_W71Xkh6v325SAvKqnOyfPICbYQ_nw-6dpVtndVHAnfdA3ujli550V6GbcECKdizHT3H2_fSLG8lnxFX8AYJpDqf4OgnC_PDeSrZpBIk8eWrHgPLZ2FgM_JL42l12mtxeBagcdcfpb-MdAXh660ZYZr19r0LkGE8KS3WhqwNDOILY6D4Ssz8q5F2Aix9i21X4LNUrVJY61rHjL6oN9GabA1v9LB_h5AA-x4Kg0dQjWb5hWUuFuveXXK2uolVXaJeVBSPA9fUokQOO8ex_YCn5J50ED9EkYILFSylsbQktQ63ODA1dJuZRjZ-VzQgcmMRbBcrWPgOItiQ8y7jaaD5WwhQ2aaBJ7W411tAZCSJOEC7QySg1wykwG6KfwtsO_WozBEo-2190yU6shf2soxgxuZxCHaSW5kCyN7e4LUpWyTUAp3ltN-UcF54RdWsKqdDo8JYAd4DxxpXZDOIFaRiBBOUP5aeFvJtPjQakHuUb9qKXfUPzx31qaIvdiOybUdWhg5XoK0cp6ELsuMqcYs4dk3Rg0ve1VZ_w-D-6lNEKZ9IqG14ct8I87zWUBSLn4edFjRnzuqoHTEGyUqeY58rU_XqN6VUso8Zm-frJJZbtwYZFiOM33epWQyzVLmrvrhWCIROK5dPtLIr4h8krTWCNtC3BLsjAVexsA=="
+   },
+   {
+    "id": "msg_00acba94b096f283016b0e2359f92887d0a667257647637bbc",
+    "content": [
+     {
+      "annotations": [],
+      "text": "{\"claims\": [{\"claim\": \"Operating margin improved by about 4.0 percentage points from FY2024 to FY2025.\", \"reasoning\": \"Using operating income or loss divided by revenue, the FY2025 margin was 0.882% and the FY2024 margin was −3.125%. The difference rounds to 4.0 percentage points.\", \"evidence_quote\": \"Total revenue 680,000 576,000 485,960\\nIncome (loss) from operations 6,000 (18,000) (30,140)\", \"verdict\": \"YES\"}, {\"claim\": \"FY2024 operating margin was −3.1%.\", \"reasoning\": \"The $18.0 million operating loss divided by $576.0 million in revenue yields −3.125%, which rounds to −3.1%.\", \"evidence_quote\": \"Total revenue 680,000 576,000 485,960\\nIncome (loss) from operations 6,000 (18,000) (30,140)\", \"verdict\": \"YES\"}, {\"claim\": \"FY2025 operating margin was 0.9%.\", \"reasoning\": \"Operating income of $6.0 million divided by revenue of $680.0 million yields 0.882%, which rounds to 0.9%.\", \"evidence_quote\": \"Total revenue 680,000 576,000 485,960\\nIncome (loss) from operations 6,000 (18,000) (30,140)\", \"verdict\": \"YES\"}, {\"claim\": \"FY2025 revenue grew 18% year over year.\", \"reasoning\": \"The filing explicitly reports 18% growth.\", \"evidence_quote\": \"Total revenue increased $104.0 million, or 18%, to $680.0 million\", \"verdict\": \"YES\"}, {\"claim\": \"FY2025 total operating expenses grew about 13% year over year.\", \"reasoning\": \"Total operating expenses rose from $462.0 million to $524.0 million, an increase of 13.42%, which rounds to 13%.\", \"evidence_quote\": \"Total operating expenses 524,000 462,000 400,500\", \"verdict\": \"YES\"}, {\"claim\": \"Operating margin improved because revenue grew faster than total operating expenses.\", \"reasoning\": \"The filing explicitly attributes improved operating results to revenue growth outpacing operating expense growth, and the reported operating margins confirm the improvement.\", \"evidence_quote\": \"[filing quote removed for publication: 106 chars]\", \"verdict\": \"YES\"}, {\"claim\": \"Sales and marketing expense was 40% of revenue in FY2025.\", \"reasoning\": \"The filing gives 40% as the FY2025 share of revenue.\", \"evidence_quote\": \"As a percentage of total revenue, sales and marketing expense decreased to 40% from 42%\", \"verdict\": \"YES\"}, {\"claim\": \"Sales and marketing expense was 42% of revenue in FY2024.\", \"reasoning\": \"The filing gives 42% as the FY2024 share of revenue.\", \"evidence_quote\": \"As a percentage of total revenue, sales and marketing expense decreased to 40% from 42%\", \"verdict\": \"YES\"}, {\"claim\": \"Improving sales efficiency helped reduce sales and marketing expense as a share of revenue.\", \"reasoning\": \"The filing explicitly links the decline in the expense ratio to improving sales efficiency.\", \"evidence_quote\": \"[filing quote removed for publication: 167 chars]\", \"verdict\": \"YES\"}, {\"claim\": \"Leverage from a growing installed base helped reduce sales and marketing expense as a share of revenue.\", \"reasoning\": \"The filing explicitly links the decline in the expense ratio to leverage as the installed base grew.\", \"evidence_quote\": \"[filing quote removed for publication: 167 chars]\", \"verdict\": \"YES\"}, {\"claim\": \"R&D expense declined by about one percentage point as a share of revenue.\", \"reasoning\": \"The reported shares declined from 26% to 25%, a one-point change at the filing’s displayed precision.\", \"evidence_quote\": \"As a percentage of total revenue, research and development expense decreased to 25% from 26%.\", \"verdict\": \"YES\"}, {\"claim\": \"G&A expense declined by about one percentage point as a share of revenue.\", \"reasoning\": \"The reported shares declined from 13% to 12%, a one-point change at the filing’s displayed precision.\", \"evidence_quote\": \"As a percentage of total revenue, general and administrative expense decreased to 12% from 13%.\", \"verdict\": \"YES\"}, {\"claim\": \"Gross margin was 78% in FY2025.\", \"reasoning\": \"The filing explicitly reports a FY2025 gross margin of 78%.\", \"evidence_quote\": \"Gross margin improved to 78% for fiscal 2025 from 77% for fiscal 2024\", \"verdict\": \"YES\"}, {\"claim\": \"Gross margin was 77% in FY2024.\", \"reasoning\": \"The filing explicitly reports a FY2024 gross margin of 77%.\", \"evidence_quote\": \"Gross margin improved to 78% for fiscal 2025 from 77% for fiscal 2024\", \"verdict\": \"YES\"}, {\"claim\": \"Subscription revenue growth contributed to the gross margin improvement.\", \"reasoning\": \"The filing explicitly identifies subscription revenue growth as a driver of the improvement.\", \"evidence_quote\": \"[filing quote removed for publication: 151 chars]\", \"verdict\": \"YES\"}, {\"claim\": \"Infrastructure efficiency initiatives contributed to the gross margin improvement.\", \"reasoning\": \"The filing explicitly identifies infrastructure efficiency initiatives as a driver of the improvement.\", \"evidence_quote\": \"[filing quote removed for publication: 151 chars]\", \"verdict\": \"YES\"}, {\"claim\": \"Incremental costs of delivering AI capabilities partially offset the gross margin improvement.\", \"reasoning\": \"The filing explicitly identifies incremental AI delivery costs as a partial offset.\", \"evidence_quote\": \"[filing quote removed for publication: 225 chars]\", \"verdict\": \"YES\"}]}",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1.0,
+  "background": false,
+  "completed_at": 1796088682.0,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": 4096,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard"
+  },
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "name": "result",
+    "schema_": {
+     "type": "object",
+     "properties": {
+      "claims": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "claim": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO",
+           "INSUFFICIENT_EVIDENCE"
+          ]
+         }
+        },
+        "required": [
+         "claim",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "claims"
+     ],
+     "additionalProperties": false
+    },
+    "type": "json_schema",
+    "strict": true
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 3456,
+   "input_tokens_details": {
+    "cache_write_tokens": 3453,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 3453
+    }
+   },
+   "output_tokens": 1712,
+   "output_tokens_details": {
+    "reasoning_tokens": 142
+   },
+   "total_tokens": 5168
+  },
+  "billing": {
+   "payer": "developer"
+  },
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ },
+ "latency_ms": 20080.008583001472,
+ "usage": {
+  "input": 3,
+  "cached_input": 0,
+  "cache_write_30m": 3453,
+  "output": 1712
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.0257585"
+}

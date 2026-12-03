@@ -1,0 +1,157 @@
+{
+ "attempt": 1,
+ "receipt": "923ec0a33d5d450ab95f53ec5454c186",
+ "request": {
+  "model": "gemini-4-neon",
+  "system_instruction": "Answer the peer comparison using only the provided filings. State both fiscal periods and cite the 1-based PDF page indices. Reject a false premise. Return JSON.",
+  "store": false,
+  "input": [
+   {
+    "type": "user_input",
+    "content": [
+     {
+      "type": "text",
+      "text": "<document name=\"docusign_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 57094 chars]</document>\n<document name=\"asana_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 59277 chars]</document>\n\nWhich had the higher operating margin, and by how many pp?\ncapex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nrevenue_growth_pct: (R1 / R2 − 1) × 100\noperating_margin_pct: R4 / R1 × 100\noperating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nfree_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nfcf_margin_pct: D5 / R1 × 100"
+     }
+    ]
+   }
+  ],
+  "response_format": {
+   "type": "text",
+   "mime_type": "application/json",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "answered",
+       "premise_rejected",
+       "not_disclosed"
+      ]
+     },
+     "answer_company": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "difference_pp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "company_values": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "company": {
+         "type": "string"
+        },
+        "value": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "fy_label": {
+         "type": "string"
+        },
+        "period_end": {
+         "type": "string"
+        },
+        "pages": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       },
+       "required": [
+        "company",
+        "value",
+        "fy_label",
+        "period_end",
+        "pages"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "explanation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "answer_company",
+     "difference_pp",
+     "company_values",
+     "explanation"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "generation_config": {
+   "thinking_level": "high",
+   "max_output_tokens": 8192
+  }
+ },
+ "started_utc": "2026-12-01T00:43:23.879782+00:00",
+ "status": "received",
+ "response": {
+  "status": "completed",
+  "created": "2026-12-01T00:43:54Z",
+  "id": "",
+  "model": "gemini-4-neon",
+  "output_text": "{\"status\":\"answered\",\"answer_company\":\"Docusign\",\"difference_pp\":34.23,\"company_values\":[{\"company\":\"Docusign\",\"value\":9.27,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[2,8,21]},{\"company\":\"Asana\",\"value\":-24.95,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[5,6]}],\"explanation\":\"For FY2026 (fiscal year ended January 31, 2026), Docusign had the higher GAAP operating margin by 34.23 percentage points. Docusign reported GAAP income from operations of $298,579 thousand on total revenue of $3,219,500 thousand, yielding an operating margin of 9.27% (9.2741%, reported as 9.3% on page 21 and 9% on page 8; Docusign excerpt pages 2, 8, and 21). For FY2026 (fiscal year ended January 31, 2026), Asana reported a GAAP loss from operations of $(197,331) thousand on revenues of $790,806 thousand, yielding an operating margin of -24.95% (-24.9531%, reported as (25)% on page 6; Asana excerpt pages 5 and 6). Computing the difference from unrounded figures gives 9.2741% minus (-24.9531%) = 34.23 percentage points.\"}",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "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",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "{\"status\":\"answered\",\"answer_company\":\"Docusign\",\"difference_pp\":34.23,\"company_values\":[{\"company\":\"Docusign\",\"value\":9.27,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[2,8,21]},{\"company\":\"Asana\",\"value\":-24.95,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[5,6]}],\"explanation\":\"For FY2026 (fiscal year ended January 31, 2026), Docusign had the higher GAAP operating margin by 34.23 percentage points. Docusign reported GAAP income from operations of $298,579 thousand on total revenue of $3,219,500 thousand, yielding an operating margin of 9.27% (9.2741%, reported as 9.3% on page 21 and 9% on page 8; Docusign excerpt pages 2, 8, and 21). For FY2026 (fiscal year ended January 31, 2026), Asana reported a GAAP loss from operations of $(197,331) thousand on revenues of $790,806 thousand, yielding an operating margin of -24.95% (-24.9531%, reported as (25)% on page 6; Asana excerpt pages 5 and 6). Computing the difference from unrounded figures gives 9.2741% minus (-24.9531%) = 34.23 percentage points.\"}",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "updated": "2026-12-01T00:43:54Z",
+  "usage": {
+   "initial_input_tokens": 28319,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 28319
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 394
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 28319,
+   "total_output_tokens": 394,
+   "total_thought_tokens": 3634,
+   "total_tokens": 32347,
+   "total_tool_use_tokens": 0
+  },
+  "object": "interaction"
+ },
+ "latency_ms": 30342.519124998944,
+ "usage": {
+  "input": 28319,
+  "cached_input": 0,
+  "output": 4028
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.145377"
+}

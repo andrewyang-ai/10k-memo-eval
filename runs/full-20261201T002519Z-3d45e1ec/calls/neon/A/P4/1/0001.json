@@ -1,0 +1,157 @@
+{
+ "attempt": 1,
+ "receipt": "1f05a608d272438a998d7eb252e9e497",
+ "request": {
+  "model": "gemini-4-neon",
+  "system_instruction": "Answer the peer comparison using only the provided filings. State both fiscal periods and cite the 1-based PDF page indices. Reject a false premise. Return JSON.",
+  "store": false,
+  "input": [
+   {
+    "type": "user_input",
+    "content": [
+     {
+      "type": "text",
+      "text": "<document name=\"docusign_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 57094 chars]</document>\n<document name=\"asana_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 59277 chars]</document>\n\nWhich had the higher FCF margin, and by how many pp?\ncapex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nrevenue_growth_pct: (R1 / R2 − 1) × 100\noperating_margin_pct: R4 / R1 × 100\noperating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nfree_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nfcf_margin_pct: D5 / R1 × 100"
+     }
+    ]
+   }
+  ],
+  "response_format": {
+   "type": "text",
+   "mime_type": "application/json",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "answered",
+       "premise_rejected",
+       "not_disclosed"
+      ]
+     },
+     "answer_company": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "difference_pp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "company_values": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "company": {
+         "type": "string"
+        },
+        "value": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "fy_label": {
+         "type": "string"
+        },
+        "period_end": {
+         "type": "string"
+        },
+        "pages": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       },
+       "required": [
+        "company",
+        "value",
+        "fy_label",
+        "period_end",
+        "pages"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "explanation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "answer_company",
+     "difference_pp",
+     "company_values",
+     "explanation"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "generation_config": {
+   "thinking_level": "high",
+   "max_output_tokens": 8192
+  }
+ },
+ "started_utc": "2026-12-01T00:43:54.249980+00:00",
+ "status": "received",
+ "response": {
+  "status": "completed",
+  "created": "2026-12-01T00:44:31Z",
+  "id": "",
+  "model": "gemini-4-neon",
+  "output_text": "{\"status\":\"answered\",\"answer_company\":\"Docusign, Inc.\",\"difference_pp\":23.15,\"company_values\":[{\"company\":\"Docusign, Inc.\",\"value\":32.88,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[2,8,13,21]},{\"company\":\"Asana, Inc.\",\"value\":9.73,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[5,11,14,16]}],\"explanation\":\"For FY2026 (fiscal year ended January 31, 2026), Docusign, Inc. had the higher free cash flow (FCF) margin at 32.88% compared to Asana, Inc. at 9.73%, a difference of 23.15 percentage points (pp). For Docusign, Inc. (FY2026 ended January 31, 2026), total revenue was $3,219,500 thousand (pages 2, 8), operating cash flow was $1,165,007 thousand (pages 2, 13, 21), and capital expenditures (purchases of property and equipment, which includes investments in capitalized software development projects per page 13) were $106,445 thousand (pages 2, 13, 21), yielding FCF of $1,058,562 thousand and an FCF margin of 32.88% ($1,058,562 / $3,219,500 * 100 = 32.8797%). For Asana, Inc. (FY2026 ended January 31, 2026), revenues were $790,806 thousand (page 5), operating cash flow was $90,361 thousand (pages 11, 14), and capital expenditures were $13,379 thousand, comprising $3,792 thousand in purchases of property and equipment plus $9,587 thousand in capitalized internal-use software costs (pages 11, 16), yielding FCF of $76,982 thousand (excluding restructuring costs added back in Adjusted FCF) and an FCF margin of 9.73% ($76,982 / $790,806 * 100 = 9.7346%). The difference is 32.8797% - 9.7346% = 23.1451 pp, or 23.15 pp.\"}",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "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",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "{\"status\":\"answered\",\"answer_company\":\"Docusign, Inc.\",\"difference_pp\":23.15,\"company_values\":[{\"company\":\"Docusign, Inc.\",\"value\":32.88,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[2,8,13,21]},{\"company\":\"Asana, Inc.\",\"value\":9.73,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[5,11,14,16]}],\"explanation\":\"For FY2026 (fiscal year ended January 31, 2026), Docusign, Inc. had the higher free cash flow (FCF) margin at 32.88% compared to Asana, Inc. at 9.73%, a difference of 23.15 percentage points (pp). For Docusign, Inc. (FY2026 ended January 31, 2026), total revenue was $3,219,500 thousand (pages 2, 8), operating cash flow was $1,165,007 thousand (pages 2, 13, 21), and capital expenditures (purchases of property and equipment, which includes investments in capitalized software development projects per page 13) were $106,445 thousand (pages 2, 13, 21), yielding FCF of $1,058,562 thousand and an FCF margin of 32.88% ($1,058,562 / $3,219,500 * 100 = 32.8797%). For Asana, Inc. (FY2026 ended January 31, 2026), revenues were $790,806 thousand (page 5), operating cash flow was $90,361 thousand (pages 11, 14), and capital expenditures were $13,379 thousand, comprising $3,792 thousand in purchases of property and equipment plus $9,587 thousand in capitalized internal-use software costs (pages 11, 16), yielding FCF of $76,982 thousand (excluding restructuring costs added back in Adjusted FCF) and an FCF margin of 9.73% ($76,982 / $790,806 * 100 = 9.7346%). The difference is 32.8797% - 9.7346% = 23.1451 pp, or 23.15 pp.\"}",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "updated": "2026-12-01T00:44:31Z",
+  "usage": {
+   "initial_input_tokens": 28320,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 28320
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 628
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 28320,
+   "total_output_tokens": 628,
+   "total_thought_tokens": 4706,
+   "total_tokens": 33654,
+   "total_tool_use_tokens": 0
+  },
+  "object": "interaction"
+ },
+ "latency_ms": 36934.54966599893,
+ "usage": {
+  "input": 28320,
+  "cached_input": 0,
+  "output": 5334
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.16497"
+}

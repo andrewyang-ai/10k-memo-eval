@@ -1,0 +1,217 @@
+{
+ "attempt": 1,
+ "receipt": "dd15204a2ea8496682c078695b0e18c7",
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "store": false,
+  "max_output_tokens": 4096,
+  "input": [
+   {
+    "role": "developer",
+    "content": "ROLE: You check whether an analyst note correctly treats one-time items.\n\nINPUTS:\n<note> ... </note>\n<one_time_items> material non-recurring items from the filing, with\naliases </one_time_items>\n\nQUESTION: For each listed item, does the note (a) mention it or its\nequivalent, AND (b) characterize it as one-time / non-recurring, or\nexplicitly exclude it from the underlying trend?\n\nRULES:\n- \"one-time\", \"non-recurring\", \"excluding\", \"restructuring-related\",\n  \"absent this charge\" satisfy (b).\n- Presenting the item as an ordinary, ongoing cost fails (b).\n- Omitting the item entirely fails.\n\nOUTPUT JSON:\n{\"items\": [{\"item\": \"...\", \"reasoning\": \"...\", \"evidence_quote\": \"...\",\n            \"verdict\": \"YES\" | \"NO\"}]}"
+   },
+   {
+    "role": "user",
+    "content": "<note>Operating margin improved from 6.7% in FY2025 to 9.3% in FY2026, driven mainly by revenue growth of 8% (to $3,219.5 million) outpacing total operating expense growth of about 5%, as sales and marketing rose 4% and general and administrative rose 3% while research and development increased 13%. The prior year also included $29.7 million of restructuring and other related charges that did not recur in FY2026, further aiding the margin expansion.</note>\n\n<one_time_items>[{\"item\": \"Prior-year restructuring and other related charges\", \"amount\": \"29.721M to 0M (-29.721M)\", \"current_usd_m\": 0.0, \"prior_usd_m\": 29.721, \"change_usd_m\": -29.721, \"material\": true, \"aliases\": [\"prior-year restructuring\", \"absence of restructuring charges\", \"restructuring-related benefit\"], \"pages\": [5, 8, 13, 21]}]</one_time_items>"
+   }
+  ],
+  "text": {
+   "format": {
+    "type": "json_schema",
+    "name": "result",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T01:29:46.384284+00:00",
+ "status": "received",
+ "response": {
+  "id": "resp_02628c3d32512fe7016b0e230a78f487d09302cac057a930ad",
+  "access_programs": {
+   "cyber": "standard"
+  },
+  "created_at": 1796088586.0,
+  "metadata": {},
+  "model": "gpt-6.2-sol",
+  "object": "response",
+  "output": [
+   {
+    "id": "msg_02628c3d32512fe7016b0e230b446887d0b80a138c2c2e3524",
+    "content": [
+     {
+      "annotations": [],
+      "text": "{\n  \"items\": [\n    {\n      \"item\": \"Prior-year restructuring and other related charges\",\n      \"reasoning\": \"The note identifies the $29.7 million prior-year charges and explicitly states that they did not recur in FY2026.\",\n      \"evidence_quote\": \"The prior year also included $29.7 million of restructuring and other related charges that did not recur in FY2026, further aiding the margin expansion.\",\n      \"verdict\": \"YES\"\n    }\n  ]\n}",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1.0,
+  "background": false,
+  "completed_at": 1796088588.0,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": 4096,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard"
+  },
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "name": "result",
+    "schema_": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    },
+    "type": "json_schema",
+    "strict": true
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 522,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    }
+   },
+   "output_tokens": 110,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 632
+  },
+  "billing": {
+   "payer": "developer"
+  },
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ },
+ "latency_ms": 2240.0680409991764,
+ "usage": {
+  "input": 522,
+  "cached_input": 0,
+  "cache_write_30m": 0,
+  "output": 110
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.002144"
+}

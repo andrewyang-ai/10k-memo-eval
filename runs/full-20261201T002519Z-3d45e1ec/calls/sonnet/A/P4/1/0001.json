@@ -1,0 +1,152 @@
+{
+ "attempt": 1,
+ "receipt": "64dad15879374687b9ac081d5a24a4c6",
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "system": "Answer the peer comparison using only the provided filings. State both fiscal periods and cite the 1-based PDF page indices. Reject a false premise. Return JSON.",
+  "max_tokens": 8192,
+  "messages": [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<document name=\"docusign_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 57094 chars]</document>\n<document name=\"asana_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 59277 chars]</document>",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Which had the higher FCF margin, and by how many pp?\ncapex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nrevenue_growth_pct: (R1 / R2 − 1) × 100\noperating_margin_pct: R4 / R1 × 100\noperating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nfree_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nfcf_margin_pct: D5 / R1 × 100"
+     }
+    ]
+   }
+  ],
+  "output_config": {
+   "effort": "high",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "answered",
+        "premise_rejected",
+        "not_disclosed"
+       ]
+      },
+      "answer_company": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "difference_pp": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "company_values": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string"
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "fy_label": {
+          "type": "string"
+         },
+         "period_end": {
+          "type": "string"
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "company",
+         "value",
+         "fy_label",
+         "period_end",
+         "pages"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "explanation": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "status",
+      "answer_company",
+      "difference_pp",
+      "company_values",
+      "explanation"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T01:00:21.331408+00:00",
+ "status": "received",
+ "response": {
+  "id": "msg_011Cha6pw3F79tXyJxnqxpoy",
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"status\":\"answered\",\"answer_company\":\"Docusign\",\"difference_pp\":23.15,\"company_values\":[{\"company\":\"Docusign\",\"value\":32.88,\"fy_label\":\"Fiscal 2026 (year ended January 31, 2026)\",\"period_end\":\"2026-01-31\",\"pages\":[8,13,21]},{\"company\":\"Asana\",\"value\":9.73,\"fy_label\":\"Fiscal 2026 (year ended January 31, 2026)\",\"period_end\":\"2026-01-31\",\"pages\":[5,11]}],\"explanation\":\"FCF margin = (operating cash flow − capex) / revenue, with capex defined as purchases of property and equipment plus capitalized internal-use software. Docusign: operating cash flow $1,165,007K less purchases of property and equipment $106,445K gives FCF of $1,058,562K, on revenue of $3,219,500K, a margin of 32.88%. Docusign reports no separate capitalized-software line in the excerpt; its MD&A says capitalized software development is included in purchases of property and equipment. Asana: operating cash flow $90,361K less $3,792K property and equipment and $9,587K capitalized internal-use software gives FCF of $76,982K, on revenue of $790,806K, a margin of 9.73%. Docusign's margin is higher by about 23.15 percentage points. Both companies' fiscal years ended January 31, 2026.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_reason": "end_turn",
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 39162,
+   "inference_geo": "global",
+   "input_tokens": 240,
+   "output_tokens": 1197,
+   "output_tokens_details": {
+    "thinking_tokens": 736
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "latency_ms": 12389.003917000082,
+ "usage": {
+  "input": 240,
+  "cached_input": 39162,
+  "cache_write_1h": 0,
+  "cache_write_5m": 0,
+  "output": 1197
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.0163662"
+}

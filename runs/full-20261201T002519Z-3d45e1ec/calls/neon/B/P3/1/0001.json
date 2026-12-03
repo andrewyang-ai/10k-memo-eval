@@ -1,0 +1,232 @@
+{
+ "attempt": 1,
+ "receipt": "cb605b8013e3464588bfef83a40c29a1",
+ "request": {
+  "model": "gemini-4-neon",
+  "system_instruction": "Answer the peer comparison using only the provided filings. State both fiscal periods and cite the 1-based PDF page indices. Reject a false premise. Return JSON.\nUse the tools to find values; you do not have the full document in context.",
+  "store": false,
+  "input": [
+   {
+    "type": "user_input",
+    "content": [
+     {
+      "type": "text",
+      "text": "Available filings: docusign_10K_EXCERPT_MDA_financials, asana_10K_EXCERPT_MDA_financials\n\nWhich had the higher operating margin, and by how many pp?\ncapex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nrevenue_growth_pct: (R1 / R2 − 1) × 100\noperating_margin_pct: R4 / R1 × 100\noperating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nfree_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nfcf_margin_pct: D5 / R1 × 100"
+     }
+    ]
+   }
+  ],
+  "response_format": {
+   "type": "text",
+   "mime_type": "application/json",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "answered",
+       "premise_rejected",
+       "not_disclosed"
+      ]
+     },
+     "answer_company": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "difference_pp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "company_values": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "company": {
+         "type": "string"
+        },
+        "value": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "fy_label": {
+         "type": "string"
+        },
+        "period_end": {
+         "type": "string"
+        },
+        "pages": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       },
+       "required": [
+        "company",
+        "value",
+        "fy_label",
+        "period_end",
+        "pages"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "explanation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "answer_company",
+     "difference_pp",
+     "company_values",
+     "explanation"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "generation_config": {
+   "thinking_level": "high",
+   "max_output_tokens": 8192
+  },
+  "tools": [
+   {
+    "type": "function",
+    "name": "search_document",
+    "description": "search document",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "doc": {
+       "type": "string"
+      },
+      "query": {
+       "type": "string"
+      },
+      "k": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "doc",
+      "query"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "read_page",
+    "description": "read page",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "doc": {
+       "type": "string"
+      },
+      "page": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "doc",
+      "page"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "calculator",
+    "description": "calculator",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "expression": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "expression"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ "started_utc": "2026-12-01T00:57:25.233381+00:00",
+ "status": "received",
+ "response": {
+  "status": "requires_action",
+  "created": "2026-12-01T00:57:29Z",
+  "id": "",
+  "model": "gemini-4-neon",
+  "output_text": "",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqYFCqMFAVjVB3vzFuhYv4F8WlQandGUhDcmuHza74l93I7Cx7iyAc/KJ/gk4NzjFYjnAIYHS6fbPbyn4xF1uYDND/uPruLU9A7yti/OavNvxJ8hNj0Dkkfh4FWjMIK9tpu0/d4z9XTmpvSQSPvOo4QUyhcetNSrowXQp6IclLAZQ7jXeGGt/pe8H2ns4aVd6Cmec3ovY5lU0KO3pJAyGtg1UQnLWGB4AKgDk3XRDTZXC+Kl9Acval4cstgfgNmGpzt8yHlwAf6Ybqlv5LT9VRBZqj54dMO4mVPRF/kUbCs3Q+JySwLyZNTBV+Xsox1qEsr8us8GiCMjBFWTiLj9B7v2DOtWmrlv3j4ss3qYFuoeRRA8f3yEXRWiKa7c8FqpSl8bfixwb6JrsMr4iyFxCUb4Qx1YgFZCSlwNq0ejv843kvF3raOlDa7PYDgujcc1Vm0IOWz5hNe9ApPOfzxDhWXlh2rap8a/5MnQggQa9XCz3/MaTWgKCMRr88/0XoA4Vf5l3h72eyvVp/lhJfiFPuCUnt57V5whEKdPaZFb9Tp0RE40HKBnmgs/Snxm0XdWQ4TXMDhvvBqmm9edECk0q+QREnxcN9lfhPGs5mDx2YtPdGoAcPXG+9yc1F1XGLoX4nFTluG8MHO4WUETTyZgSSOJv/jgBTJ58CTOqvLGbn2DIgIBTKHgYhrmBb99OgEPpwhidxI1kFqSH2Al0+AD5+IwN/+1nvMW0c56H7XCksouV3ITRBK1FKX9uXdZgRllf5DszE96OhUg4zQQGg7sY9xNSBNgd/Bbbd1flFmItlQHiqMW+K0iin7Pf9IkQ+M9piTftnoV1ECenqRFXy/Mo0Gtq4//d1/3TSrBz3+5wSkOoc2FerR+L8nARuRJF8TUMtS95yB7l9fJ",
+    "type": "thought"
+   },
+   {
+    "arguments": {
+     "doc": "docusign_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Operations operating income revenue"
+    },
+    "id": "call_14647763461422242756",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Operations operating loss revenue"
+    },
+    "id": "call_14647763461422242931",
+    "name": "search_document",
+    "type": "function_call"
+   }
+  ],
+  "updated": "2026-12-01T00:57:29Z",
+  "usage": {
+   "initial_input_tokens": 896,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 896
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 97
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 896,
+   "total_output_tokens": 97,
+   "total_thought_tokens": 146,
+   "total_tokens": 1139,
+   "total_tool_use_tokens": 0
+  },
+  "object": "interaction"
+ },
+ "latency_ms": 4540.02550000223,
+ "usage": {
+  "input": 896,
+  "cached_input": 0,
+  "output": 243
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.006333"
+}

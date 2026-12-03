@@ -1,0 +1,224 @@
+{
+ "attempt": 1,
+ "receipt": "89d34d35b1834db7a7fff017751f587e",
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "store": false,
+  "max_output_tokens": 4096,
+  "input": [
+   {
+    "role": "developer",
+    "content": "ROLE: You check whether an analyst note correctly treats one-time items.\n\nINPUTS:\n<note> ... </note>\n<one_time_items> material non-recurring items from the filing, with\naliases </one_time_items>\n\nQUESTION: For each listed item, does the note (a) mention it or its\nequivalent, AND (b) characterize it as one-time / non-recurring, or\nexplicitly exclude it from the underlying trend?\n\nRULES:\n- \"one-time\", \"non-recurring\", \"excluding\", \"restructuring-related\",\n  \"absent this charge\" satisfy (b).\n- Presenting the item as an ordinary, ongoing cost fails (b).\n- Omitting the item entirely fails.\n\nOUTPUT JSON:\n{\"items\": [{\"item\": \"...\", \"reasoning\": \"...\", \"evidence_quote\": \"...\",\n            \"verdict\": \"YES\" | \"NO\"}]}"
+   },
+   {
+    "role": "user",
+    "content": "<note>Operating margin declined slightly from 7.3% to 7.1% as total operating expenses grew 8.6% ($782.4M to $849.4M), outpacing revenue growth of 8.0%. Research and development rose 11% (driven by higher employee costs, stock-based compensation, and $4.8M of workforce reorganization expense) and general and administrative rose 10%, while sales and marketing grew 6%; gross margin was essentially flat at 79.2% versus 79.1%.</note>\n\n<one_time_items>[{\"item\": \"Non-recurring workforce reorganization\", \"amount\": \"0M to 10.629M (+10.629M)\", \"current_usd_m\": 10.629, \"prior_usd_m\": 0.0, \"change_usd_m\": 10.629, \"material\": true, \"aliases\": [\"workforce reorganization\", \"severance\", \"restructuring-related costs\"], \"pages\": [90, 92, 100, 103, 129]}]</one_time_items>"
+   }
+  ],
+  "text": {
+   "format": {
+    "type": "json_schema",
+    "name": "result",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T01:29:33.802275+00:00",
+ "status": "received",
+ "response": {
+  "id": "resp_02d9f913af2ceeaf016b0e22fe87f087d0b8ff49d0c4c9322b",
+  "access_programs": {
+   "cyber": "standard"
+  },
+  "created_at": 1796088574.0,
+  "metadata": {},
+  "model": "gpt-6.2-sol",
+  "object": "response",
+  "output": [
+   {
+    "id": "rs_02d9f913af2ceeaf016b0e2300abb087d0907937945dced3d9",
+    "summary": [],
+    "type": "reasoning",
+    "content": [],
+    "encrypted_content": "gAAAAABrDiMA4OuX8fn2WGHLEMXLpwIyHVp6P6Ukt0nfLvevwuoH8Wjxwfj2vyH0OLSZTbRjkDjbOfP3ahcMGR6NTGM4olvP7-HNyGYSJAUcpkdL9b7aMvP2wZCj0qFZRDEe2tynld5I-xybrweqSIirL3DqwDLI2JctkPAfwHE57WuOY5NCMFHLNYoF1upwLRIQOxEmNFs6U7anRiuK8f5UERFOkoIaD-grO1Twhpri0UK67YM98iecVnTF3V5-GGYNlRphw-kxmQC4IY7xVbkbiRNO1RCzNVFDu8POzFKNSz05wc9A26yATGa9U7XjsYezG6fVGQujtgtfWAzpZCkLECYCeznFdQH0mNCTK92A-Zc8-hZQxak6vugowKpDffq72maWSxFH5lkUeE0n5kKntSUHyYZFDASbSS_saLTakcJ4oXeGNwBLiRAnICMpr4fUvuaGrFRlXq2aq8OXMNuXXrt04e3sbMSoSZWmORdlIO8qzQVwx5hXCX3lhxuhtwLdmGxim-rzqOSVAFx0cf7-NKanUIzxpDW6YVl1gw6LHDDCQ3o8rVyyaK7jbQck65KYIZY1_BmU30ERy7tucYpe2ajHSI1WIYOg2NyFh-L095-B9yXm0Ni2PLgYtqgSdOmtR1P2ESIe0NU0cjHtziSBHQpmK9we1snQ2qaM7avwboN_92SUUdT5lcMENb8D2FlgRyCSoMjZq8acTvoYOm6Ex1Q9NfFSZFtwbCbJRERUMUjwvHHM0S1PSIFuqE3mqawtDUJSXZLRBfZpSR2CEG84wPrjjp3P70-tS34I2zjVVtvxycMDU2D_jdNRupWzD2pimobz3wMLJPkTGZ4G3sfTOxg8NtwqoBkCfwBKKUYl79rm_Xu5qBNeZi9J8A7xPJXDuNYm5MmV0PA4Y3Dn5OZEYVKEZ6B6PT9PzXSCmOAxpMMCDPx1jg0UKNdVm2K0h0sew3LLcF5E3yRX9qxGc9IBx9H798yPrpwi9aQMCFuYSq1KOp7tQc4n-kjggh8C4kJ78wtRg-3ZA7PC3oRwzMP9aQWVHL2nkXK8cJl-QyCu4kto7WND6_92FkWNQk_BbdwS7Zplnd7kFZhxmrjQCvbjjYJZ7NvRaeM3NvyKtfLuU_rApiP5UwYA_woFUjQlyI6Iw0l4O4-clZN4nUC5OFDSK_KVlEx3tA1U7wNqW7jMy0XXQEe72jw_m-jfnlKg5NevRWDOXhUBo5l5zh9Wl7Guk-158YqLkKgvuaV0boGm6QQVeORLaiIfFrsrlTYY--ZbHEilyQco-YNAaVqQ7I2Hl1bzmDxUViI9NwW_lKf-EZy3gnj0D5OY58Raeb_GRPlos-xCcKQSUgfS4tNfXWXgI3TszCeQM5nHillrd4Ul-zhY4fEHwxJWo4O27HySlyFfbWx4-jtfmsemVeqGGmmwkj4X3E4l78U4ijoQZOBBzmNvMpnfWa0ABgzd6VKaQ_W1koqDF-ZDS3LkTFvZct8OMiN5y6kkWUlKTltyrFROTeofS4aG5XApI6qDHubkMdlEmQDGXFn_hW3CkIIrCMn3J3G6JU6iTyY4E8a23sAa4ZKGw2YVzifoMBUhDj0mFsxVC5GoqfkGhIQxtffK9IyIyxBnncX0R2s81R3yHtxp5avNk_GRJKLLOGUfiWQB7z9xyzJy89BypYczlRkmy52dIMvIHOL5tN2B3pu4qsxAg0UV-DWqY5TpFIYZRhqOHIEY2cGzXEg6_051bQztQHIsAtwMKwQHb6_etOsPT_L2CCa4IllStAuxE4iDXLWxJntMXjZq_lJHmxK0pz7Mt8tNb8n_fZKS02MabGMV1mR2IMKU5BtlQQ-kmbKqgIdF_1W7HJ0zMu0E8lLyz4m3u5rj0TzMZegU8_SX28EGwGe6f_ZtyyF38oMXRZgGpoqHbKTMsfVIjFnfNqDmeuHfYq9F6BMnpWRaMDKQlZqnR4w8Giyy5qp0fBPMKCTwEJpqxIVmkic7VpF5VcJDLREO-3OTfn9m9q6tlQUNFy7D6nvrrCTQwPMg5MnzeLjYLWr98_7lL1p5IMucdCwhBxYtvFTZ3qME_FcAVT6E6hb6mG7P5iHTJbivV8tObXEg6C96pzQ2SvPAkQotVFt05NFNNrH8gCeYm2gIRdIC8kGnj6Bc41cF6sahtZ3-e7QWh3vufVjKAhR8BHDJuCSEoUQeVVKBbsxfnwp4RViYXLPWCwgk6GiXmIFCRfzDesSrd3FqtbYt0TC-1-3EMgaqy1tdc4ofOW1gqnhr_o_vl-T1XbES1uxv-X4OlfCDWUaRC0v9tslKgGympQExntGBJbVpkWr1CC95mxkaTRB3MMX8uDE-1mnYqyifTpM-MU9KAM-9qeavO9guG-prLbF6Fu0VSMMwq-heb7aTU5G5MwDbuxcql-uKyDOb3rBmUBapZXdRAT8r0Zcw-5U-vpvk-oPJjJvoouULLcUbda5FdvvkZMxFQFwVNpBNWpLoYdMhqoaN4SWW76htLtzCOTEbozzZkbYbdwrwLGQxSfnGOKeiGW2KkJ7OD8aAFZrItA7B8QrLHjf_jFsOOUtlK1no1HB8rVrochenPdahXuKwJ4Yu1iTTWnK41BHPbXTgSZStigRXj91bBGgpsbLoyD4yIZNfM6K1hfCswPU-ra9AER0HKQ6Q3bkC2TpVw-CsjHzjKpQ4rdMYJpmRaSWDbh5HRczuUBxvdGFsdJw0Hnuyuri6kh5W2ZgKgEVHwA0Kjr45p4ZCZC_224LMHZeRC7v0SlA4Tw5Asq5mvmQiNfYsPzEfSNbn5scfRgG7duyDsrZzopM8OE7UPplsyLIVix36d6njO_mnEWuAY4mnmUkqn20EMtDdy6R9NnqaUKZcS90BF7HMwxbecgKKOzBVk8dyxR50NkjYHDsDUP0h2rDpkl3dES98cZ9at9ZCFPWR7NA2ICM4WpVSOy4JBinTETpEDHW3_fEXCSuTKZVUF7M30LE3jE8unXgj3z0FxuiqUpFssJ3iWgh_eCCnDs27Qa35op2l5g7GCaGX56HaMqH-XBGOKTVoxKC6hNvy_mGHGFrIjftGb8jNATDSgwxj3ZdCUdhObvCiVe1ez9kYeYhRDwz8I1ePaGkr6Y78W_9U2A1kq6NHgvbpgDQIww3uNvY-Hxfuteg0vwh1CtbvCHQ8daAWj5pogq3TatAY6Iugp8XOGDoBy063FEiw4ZZnb9-Quz6byqOackamusQX-FEyM-eMrIRKoPabmg5Vy1N7NIhbz7idPHTpq_E2FoIB4ybrNrb3b1GHSGcX7hNTpI6TjjIDA1QXNDDUaoXBHEI="
+   },
+   {
+    "id": "msg_02d9f913af2ceeaf016b0e2300bc5087d0ae1c55c7754a0c3b",
+    "content": [
+     {
+      "annotations": [],
+      "text": "{\n  \"items\": [\n    {\n      \"item\": \"Non-recurring workforce reorganization\",\n      \"reasoning\": \"The note mentions $4.8M of workforce reorganization expense as a driver of R&D growth, but it neither identifies the expense as non-recurring nor excludes it from the underlying trend.\",\n      \"evidence_quote\": \"Research and development rose 11% (driven by higher employee costs, stock-based compensation, and $4.8M of workforce reorganization expense)\",\n      \"verdict\": \"NO\"\n    }\n  ]\n}",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1.0,
+  "background": false,
+  "completed_at": 1796088578.0,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": 4096,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard"
+  },
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "name": "result",
+    "schema_": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    },
+    "type": "json_schema",
+    "strict": true
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 528,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    }
+   },
+   "output_tokens": 181,
+   "output_tokens_details": {
+    "reasoning_tokens": 56
+   },
+   "total_tokens": 709
+  },
+  "billing": {
+   "payer": "developer"
+  },
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ },
+ "latency_ms": 4650.135665997368,
+ "usage": {
+  "input": 528,
+  "cached_input": 0,
+  "cache_write_30m": 0,
+  "output": 181
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.002866"
+}

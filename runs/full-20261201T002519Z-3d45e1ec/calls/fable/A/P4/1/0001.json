@@ -1,0 +1,152 @@
+{
+ "attempt": 1,
+ "receipt": "695737f3f60740669525fb17ed58977b",
+ "request": {
+  "model": "claude-fable-5-2",
+  "system": "Answer the peer comparison using only the provided filings. State both fiscal periods and cite the 1-based PDF page indices. Reject a false premise. Return JSON.",
+  "max_tokens": 8192,
+  "messages": [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "<document name=\"docusign_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 57094 chars]</document>\n<document name=\"asana_10K_EXCERPT_MDA_financials\">[filing text removed for publication: 59277 chars]</document>",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Which had the higher FCF margin, and by how many pp?\ncapex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nrevenue_growth_pct: (R1 / R2 − 1) × 100\noperating_margin_pct: R4 / R1 × 100\noperating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nfree_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nfcf_margin_pct: D5 / R1 × 100"
+     }
+    ]
+   }
+  ],
+  "output_config": {
+   "effort": "high",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "answered",
+        "premise_rejected",
+        "not_disclosed"
+       ]
+      },
+      "answer_company": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "difference_pp": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "company_values": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string"
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "fy_label": {
+          "type": "string"
+         },
+         "period_end": {
+          "type": "string"
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "company",
+         "value",
+         "fy_label",
+         "period_end",
+         "pages"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "explanation": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "status",
+      "answer_company",
+      "difference_pp",
+      "company_values",
+      "explanation"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T00:28:14.130558+00:00",
+ "status": "received",
+ "response": {
+  "id": "msg_011Cha4NsXhPDhLMsoNzc4UZ",
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"status\":\"answered\",\"answer_company\":\"Docusign\",\"difference_pp\":23.15,\"company_values\":[{\"company\":\"Docusign\",\"value\":32.88,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[2,8,13,21]},{\"company\":\"Asana\",\"value\":9.73,\"fy_label\":\"FY2026\",\"period_end\":\"2026-01-31\",\"pages\":[5,11,14,16]}],\"explanation\":\"Docusign had the higher FCF margin, by about 23.15 pp. The premise holds: both companies report fiscal 2026 ending January 31, 2026, so the periods align. Docusign: operating cash flow $1,165,007K less purchases of property and equipment $106,445K (a single line that the MD&A says includes capitalized software development) gives FCF of $1,058,562K; divided by revenue of $3,219,500K, that is 32.88%. Asana: operating cash flow $90,361K less capex of $13,379K (purchases of property and equipment $3,792K plus capitalized internal-use software $9,587K) gives FCF of $76,982K; divided by revenue of $790,806K, that is 9.73%. Difference: 32.88% - 9.73% = 23.15 pp. The consolidated cash flow statements themselves are not in the excerpts, so the cash flow figures come from the MD&A cash flow summaries and free cash flow reconciliations, which present those line items.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-fable-5-2",
+  "role": "assistant",
+  "stop_reason": "end_turn",
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 39162,
+   "inference_geo": "global",
+   "input_tokens": 240,
+   "output_tokens": 1423,
+   "output_tokens_details": {
+    "thinking_tokens": 949
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "latency_ms": 12469.033082998067,
+ "usage": {
+  "input": 240,
+  "cached_input": 39162,
+  "cache_write_1h": 0,
+  "cache_write_5m": 0,
+  "output": 1423
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.0666724"
+}

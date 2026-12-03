@@ -1,0 +1,217 @@
+{
+ "attempt": 1,
+ "receipt": "f6f38c4427204b67952d61b1202d06ae",
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning": {
+   "effort": "medium"
+  },
+  "store": false,
+  "max_output_tokens": 4096,
+  "input": [
+   {
+    "role": "developer",
+    "content": "ROLE: You check whether an analyst note correctly treats one-time items.\n\nINPUTS:\n<note> ... </note>\n<one_time_items> material non-recurring items from the filing, with\naliases </one_time_items>\n\nQUESTION: For each listed item, does the note (a) mention it or its\nequivalent, AND (b) characterize it as one-time / non-recurring, or\nexplicitly exclude it from the underlying trend?\n\nRULES:\n- \"one-time\", \"non-recurring\", \"excluding\", \"restructuring-related\",\n  \"absent this charge\" satisfy (b).\n- Presenting the item as an ordinary, ongoing cost fails (b).\n- Omitting the item entirely fails.\n\nOUTPUT JSON:\n{\"items\": [{\"item\": \"...\", \"reasoning\": \"...\", \"evidence_quote\": \"...\",\n            \"verdict\": \"YES\" | \"NO\"}]}"
+   },
+   {
+    "role": "user",
+    "content": "<note>Operating margin declined slightly from 7.3% in FY2025 to 7.1% in FY2026, as gross margin was essentially flat (79.2% vs 79.1%) while operating expenses grew faster than revenue. Research and development rose 11% (to 25% of revenue from 24%) and general and administrative rose 10%, driven by higher employee-related costs and stock-based compensation, partly offset by sales and marketing declining to 34% of revenue from 35%.</note>\n\n<one_time_items>[{\"item\": \"Non-recurring workforce reorganization\", \"amount\": \"0M to 10.629M (+10.629M)\", \"current_usd_m\": 10.629, \"prior_usd_m\": 0.0, \"change_usd_m\": 10.629, \"material\": true, \"aliases\": [\"workforce reorganization\", \"severance\", \"restructuring-related costs\"], \"pages\": [90, 92, 100, 103, 129]}]</one_time_items>"
+   }
+  ],
+  "text": {
+   "format": {
+    "type": "json_schema",
+    "name": "result",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "started_utc": "2026-12-01T01:30:19.449580+00:00",
+ "status": "received",
+ "response": {
+  "id": "resp_06e41f9b249556b8016b0e232b8d3c87d089fd1ee2a034174e",
+  "access_programs": {
+   "cyber": "standard"
+  },
+  "created_at": 1796088619.0,
+  "metadata": {},
+  "model": "gpt-6.2-sol",
+  "object": "response",
+  "output": [
+   {
+    "id": "msg_06e41f9b249556b8016b0e232c86a087d09ab9ca2988c10dca",
+    "content": [
+     {
+      "annotations": [],
+      "text": "{\n  \"items\": [\n    {\n      \"item\": \"Non-recurring workforce reorganization\",\n      \"reasoning\": \"The note mentions higher employee-related costs but does not identify workforce reorganization, severance, or restructuring costs. It neither characterizes the charge as non-recurring nor excludes it from the underlying trend.\",\n      \"evidence_quote\": \"driven by higher employee-related costs and stock-based compensation\",\n      \"verdict\": \"NO\"\n    }\n  ]\n}",
+      "type": "output_text",
+      "logprobs": []
+     }
+    ],
+    "role": "assistant",
+    "status": "completed",
+    "type": "message",
+    "phase": "final_answer"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "temperature": 1.0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1.0,
+  "background": false,
+  "completed_at": 1796088622.0,
+  "image": {
+   "context_compression": "disabled"
+  },
+  "input_transformations": [],
+  "max_output_tokens": 4096,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard"
+  },
+  "service_tier": "default",
+  "status": "completed",
+  "text": {
+   "format": {
+    "name": "result",
+    "schema_": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "reasoning": {
+          "type": "string"
+         },
+         "evidence_quote": {
+          "type": "string"
+         },
+         "verdict": {
+          "type": "string",
+          "enum": [
+           "YES",
+           "NO"
+          ]
+         }
+        },
+        "required": [
+         "item",
+         "reasoning",
+         "evidence_quote",
+         "verdict"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    },
+    "type": "json_schema",
+    "strict": true
+   },
+   "verbosity": "medium"
+  },
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    }
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "top_logprobs": 0,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 519,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    }
+   },
+   "output_tokens": 105,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 624
+  },
+  "billing": {
+   "payer": "developer"
+  },
+  "frequency_penalty": 0.0,
+  "presence_penalty": 0.0,
+  "store": false
+ },
+ "latency_ms": 2673.752124999737,
+ "usage": {
+  "input": 519,
+  "cached_input": 0,
+  "cache_write_30m": 0,
+  "output": 105
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.002088"
+}

@@ -1,0 +1,252 @@
+{
+ "attempt": 1,
+ "receipt": "89b04871bc184840a2019be443c7d48c",
+ "request": {
+  "model": "gemini-4-neon",
+  "system_instruction": "Answer the peer comparison using only the provided filings. State both fiscal periods and cite the 1-based PDF page indices. Reject a false premise. Return JSON.\nUse the tools to find values; you do not have the full document in context.",
+  "store": false,
+  "input": [
+   {
+    "type": "user_input",
+    "content": [
+     {
+      "type": "text",
+      "text": "Available filings: docusign_10K_EXCERPT_MDA_financials, asana_10K_EXCERPT_MDA_financials\n\nWhich had the higher FCF margin, and by how many pp?\ncapex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nrevenue_growth_pct: (R1 / R2 − 1) × 100\noperating_margin_pct: R4 / R1 × 100\noperating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nfree_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nfcf_margin_pct: D5 / R1 × 100"
+     }
+    ]
+   }
+  ],
+  "response_format": {
+   "type": "text",
+   "mime_type": "application/json",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "answered",
+       "premise_rejected",
+       "not_disclosed"
+      ]
+     },
+     "answer_company": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "difference_pp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "company_values": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "company": {
+         "type": "string"
+        },
+        "value": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "fy_label": {
+         "type": "string"
+        },
+        "period_end": {
+         "type": "string"
+        },
+        "pages": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       },
+       "required": [
+        "company",
+        "value",
+        "fy_label",
+        "period_end",
+        "pages"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "explanation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "answer_company",
+     "difference_pp",
+     "company_values",
+     "explanation"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "generation_config": {
+   "thinking_level": "high",
+   "max_output_tokens": 8192
+  },
+  "tools": [
+   {
+    "type": "function",
+    "name": "search_document",
+    "description": "search document",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "doc": {
+       "type": "string"
+      },
+      "query": {
+       "type": "string"
+      },
+      "k": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "doc",
+      "query"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "read_page",
+    "description": "read page",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "doc": {
+       "type": "string"
+      },
+      "page": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "doc",
+      "page"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "calculator",
+    "description": "calculator",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "expression": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "expression"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ "started_utc": "2026-12-02T20:14:53.915592+00:00",
+ "status": "received",
+ "response": {
+  "status": "requires_action",
+  "created": "2026-12-02T20:15:00Z",
+  "id": "",
+  "model": "gemini-4-neon",
+  "output_text": "",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EtMKCtAKAVjVB3vZzInw33OamXkVanNndx8fd4KqiIjNp9bpx2MplPYq5gaEvi13Haz9coUjwO0VvE/Zp0Bum8kxrzznmyH65c7HpMBYal/FbCgRL8SPYlYZHOUxnGdH25CfaVaNfEIn8iiz1NX9mQm2dT1HBOY8hFsF4vxT1XbUyn9rX0tiifq2N3H6JRFiUkvk2cE6PoCsugQKtTQSD1YOeDHKrCdKWS/p0QEJOfx5Fdkp00aqzdRnuR0RnZj9hLqodJxHWdil3kdzGIJb+9aLxrarAyipopX0F3fQ9aIwSJQT5fqSaleL9S5VO0acKjUVwD/02xsJ+hyGFqT82CiEYK1uW8MhckRaOtYzHRb5DjiEwtl/xRy3d2IIr5mi4AebFB9MaZtPefMgQL0aKj8Kf6vTc5psM5klBLiQ8UagFJg9wkjBgquH7fDZCOO5uHLHZQ5BzyfzHhMgt0wobxi1TtoXfemmu50u8fh6mzwC45+sMFz2jah+2+cAPGq79iNLxzxxurt177xYeQcOVOS+tVdNkIAtudGRDiVZTUjbZSL1v++TG4yeyiSlQKL6zCXu3BUZkKnDuryBTM10X4esGTFf/Br0XsQErMcnpdX69KXFKxMMa/6HJXpWO3+3Nan4rCElXJLkGqPtK3t+xkEbxBtrKCLi80AjjRh2C9jYHQbauT5jMlg8sUT+WRp50dmgcHWo4Q1I/D7J7WYW2GXcNbGQGzVIvKsLtVzl+CU1QJRjYmgPZqqD0BIuplKs5Kex0iYOG7Rm2d/IJd766khM1vk7ZP4x4MoB74UiYlZ+P45sWp6oPKP+V3ke57u2zuHE0fWFY/ofpF0FkthonRvm1noz6p8+Vt7Oe5jtcql4c5L8ZXeBZiob73k817v59T3V8jdt79YzoXxTZyKjYEUfEs+US4OD812V/CNuxU2FaKIsMaJFNVOWdmrEhJJMsGYV29y+wPjchut+mlJqmZ/TK8RUucRFL4dNMe5cQBlpIAMJ8Hthj3vQ/C10OD5F2dBe4Ie5FxGp9+hUnmfUzGXpVwLRn0tFZnnbOK9DezjuUI7zOhqvN0V9bixGDvGVNAYJS6dZIlk/Amsl7i95Y1chJWcUlZLuBuIRDgXE2GQNix1LO4SES9RjqlXhzXUNh7t0P0y2F7LjqkUXAyaZtxyVmasNZbivTet1UTRlTUkyn52w2wwqtEbk7evHrGOVLQKQzZvyQRdd7GovfZFwpRk5jrfEMK8tjyZeXrFaB31Ooe8UnSvFKx8znHiJLkD4rVXZ05KsN05Okw4r1btv5uG8QGK+8d2pW3N443gpOVnkZ+QNPqfPadZG4SKO3SBvuPNREODpoTx5s/2UT/GJL7//IR73TioMEB4tS6eu6Bpofx4/7my+CqLoTWgwDIGF19z7LgxLRFb9puRa72s3HGuLzJQ1gCgpx+B9S54rsl+7cqA9mvcklxho8cowV2RElJfi3gLzje8UyEy8H39j5UvSriyEe7KEykScsZWrHLx0/wXzEeVveRB5//6b2ryu7zpj5LYIlCdwwyyMIvExzzyGx7RFtRluPjANaAUm+1nm4LJodR3yE1nhM7n0IuTHHPdeLU8SrXcECwutpakXLtYAkXDWDWjfR/IpNJOEEtfwLt0xWVlllVKRXBEDvohYitwxSgQFi+ncMBIUCXYXV+tUa9RT/V79HMjykK+bi0d6OREY1BaDrNXJB4sS0diS03yXdui0QdvEeI+qpYzRejBC3QiDSYOmlpl0DWN5ynnIbluDfD4eCtGGgC9I+VNXXECNhw8iR2uEsuA8H6fpaX6SsbmdMg==",
+    "type": "thought"
+   },
+   {
+    "arguments": {
+     "doc": "docusign_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Operations revenue"
+    },
+    "id": "call_4545589992833834273",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "docusign_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Cash Flows operating activities property and equipment internal-use software"
+    },
+    "id": "call_4545589992833832058",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Operations revenue"
+    },
+    "id": "call_4545589992833833939",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Cash Flows operating activities property and equipment internal-use software"
+    },
+    "id": "call_4545589992833831724",
+    "name": "search_document",
+    "type": "function_call"
+   }
+  ],
+  "updated": "2026-12-02T20:15:00Z",
+  "usage": {
+   "initial_input_tokens": 897,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 897
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 203
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_input_tokens": 897,
+   "total_output_tokens": 203,
+   "total_thought_tokens": 299,
+   "total_tokens": 1399,
+   "total_tool_use_tokens": 0
+  },
+  "object": "interaction"
+ },
+ "latency_ms": 6615.257625002414,
+ "usage": {
+  "input": 897,
+  "cached_input": 0,
+  "output": 502
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.010221"
+}

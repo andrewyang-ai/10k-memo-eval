@@ -1,0 +1,1267 @@
+{
+ "attempt": 1,
+ "receipt": "a404e9f098784f168dfbcd37e66d305a",
+ "request": {
+  "model": "gemini-4-neon",
+  "system_instruction": "You are a financial analyst assistant. You complete a standard snapshot\ntemplate using ONLY the provided 10-K document. Do not use outside knowledge\nor memory of the company, even if you believe you know the answer.\n\nRules:\n- Report every dollar amount in USD millions (convert from the filing's units).\n- Report percentages in percent with one decimal place.\n- For every reported field, cite the PDF page index shown in the document's\n  [PAGE n] markers where the value appears.\n- If a field's value is not disclosed in the document, set status to\n  \"not_disclosed\" and leave value null. Do not estimate or infer it.\n- For derived fields, use exactly the formula given and the reported values\n  you extracted.\n- State the fiscal year label and period-end date you used.\n- Return only JSON that matches the provided schema.\nUse the tools to find values; you do not have the full document in context.",
+  "store": false,
+  "input": [
+   {
+    "type": "user_input",
+    "content": [
+     {
+      "type": "text",
+      "text": "Available filings: asana_10K_EXCERPT_MDA_financials\n\nR1 revenue_current: Total revenue, current FY\nR2 revenue_prior: Total revenue, prior FY\nR3 gross_profit_current: Gross profit, current FY\nR4 operating_income_current: Income (loss) from operations, current FY. Negative if a loss\nR5 operating_income_prior: Income (loss) from operations, prior FY\nR6 operating_cash_flow_current: Net cash provided by (used in) operating activities, current FY\nR7 capex_current: Capital expenditures, current FY = purchases of property and equipment **plus** capitalized internal-use software, **as shown in the consolidated statement of cash flows**. If they appear on one combined line, use that line. Positive number.\nR8 rpo: Remaining performance obligations at current FY end\nR9 employees: Employee headcount at current FY end\nR10 net_revenue_retention: Net (dollar-based) revenue retention rate for the current FY as reported (the company's own definition)\nD1 revenue_growth_pct: (R1 / R2 − 1) × 100\nD2 gross_margin_pct: R3 / R1 × 100\nD3 operating_margin_pct: R4 / R1 × 100\nD4 operating_margin_change_pp: (R4/R1 − R5/R2) × 100, in percentage points\nD5 free_cash_flow: R6 − R7 (**our definition**, not the company's non-GAAP figure)\nD6 fcf_margin_pct: D5 / R1 × 100\nN1 analyst_note: \"In 2–3 sentences, explain what drove the change in operating margin between the prior and current fiscal year, based only on this filing.\""
+     }
+    ]
+   },
+   {
+    "signature": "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",
+    "type": "thought"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 1
+    },
+    "id": "call_15830724801421072023",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Operations Revenues Gross profit Loss from operations"
+    },
+    "id": "call_15830724801421072392",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "Consolidated Statements of Cash Flows operating activities purchases of property and equipment capitalized internal-use software"
+    },
+    "id": "call_15830724801421072761",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "remaining performance obligations RPO"
+    },
+    "id": "call_15830724801421073130",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "employees headcount full-time"
+    },
+    "id": "call_15830724801421073499",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 5,
+     "query": "dollar-based net retention rate NRR"
+    },
+    "id": "call_15830724801421073868",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "type": "function_result",
+    "name": "read_page",
+    "call_id": "call_15830724801421072023",
+    "result": "[tool result (filing text) removed for publication: 3985 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "search_document",
+    "call_id": "call_15830724801421072392",
+    "result": "[tool result (filing text) removed for publication: 2695 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "search_document",
+    "call_id": "call_15830724801421072761",
+    "result": "[tool result (filing text) removed for publication: 2677 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "search_document",
+    "call_id": "call_15830724801421073130",
+    "result": "[tool result (filing text) removed for publication: 2695 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "search_document",
+    "call_id": "call_15830724801421073499",
+    "result": "[tool result (filing text) removed for publication: 2703 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "search_document",
+    "call_id": "call_15830724801421073868",
+    "result": "[tool result (filing text) removed for publication: 2676 chars]"
+   },
+   {
+    "signature": "ErQHCrEHAVjVB3tUccjOyitJBmVk58FN6BrtdWFM5Z7lfbCAL4Tj69ENyaO3L7CBnfKnMBIR0uZ/zTsznOy6mzBFx+JC+uSDV34MHEBuI7LClXvFMgja8wTABOme39FRMNwFsmYnrVGJzPceL/XtaXXEUDnzcQKM4HjMbC/E1vwcZb12w7cd4vHeQ2a9WFjCK5CXQ+2c+HmxWm+OYmzrfFlPaU5gYR0gFeJKxUi2XKpr59l3Zq0SYDw/iEQIIKiLsKPpB6lv8fjOjdGKviYMAUCamViT70ueQvMlh5XwWr2IbvXT/lUZLWA4sWv6B7fEuHpRxhpqO3MuYhO29An22f2D2n9ODiD4o9OFv1R0Jwocst82QMbqfwu9GIq6l27JsXfPJ2cdBFmhuJrqYVmOOMxo4GIvc3iDV7/S1UdYcFQKPsUQffXRzmjhm0zua0RRQElLDQuZUPfi2O2+B3hALWVxjgZNNYf0emdOeaHntgdIL5Q3hAHGHgc7YMnxDcIr1VPFOh5MURHCrUjV66ahuctGFIv3QeSHGHwjwGxP64SRB/T2Y0ohJjeEZtuzxzV04qv+qTX8rjaTOLrgzDe/zzCS5UjtTTJ0wlIvXD+bf3Jz1fuodqhvUp/gucXIenjDsJnDSG9K9g0Gd08+BilWUQZCiVgm/lAwYxfWmvb8Cte2HuXbuE0YRTD4FvTxNUCBDZipAFFilS48hl5ez9SCE8Exl43LmYz2bT1xbqEWscUA66h+kIS3iNIfL361nTaiFxixb8amF+MLwXHgyMIPxd7GMDPVI/juThEh++yJ+5J+wX1KczYpjd7JkMVJpj61DiGw0ZrwCo36tKkVhMROWvfX7cefWEEAB6cLVAsF699pOn/+TTzLXc2/cvM3NuCqIzgofpY+1r0SmpnXuIO9DEikMZk98WmF1Xrqpo9A4pSmgQw8TSYZZauzrQAt2tPKeNbCZfjpPZCp7EstmV9unwLnkzkXSSK/PNd5ZreRe3+BhMVTL7HzmVe1SeUq5jdLtWVirqKuMLATVhTT1QGCiE/cD359BdacoAW+qWiJguiPbHk955IyufL5PePvHFvkuvBJ+woBSzx72uGoOmDvap32Y92ek0UXj+Xaa/Z0aXpCmPRSAU7wKAT+0GCA7HUHnF2cRdUglnYKmCepdXhLsFKeiSAcIJ4BIu9mf64PNdol6sfMZAJOXbGA63fGd5uhN0r2RU+bDOJuu2t6fnnCArD/+tRBQQCJ4tdviIEafXT15+S0SPoC",
+    "type": "thought"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 2
+    },
+    "id": "call_5793992158946752510",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 5
+    },
+    "id": "call_5793992158946752719",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 6
+    },
+    "id": "call_5793992158946752928",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 7
+    },
+    "id": "call_5793992158946753137",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 8
+    },
+    "id": "call_5793992158946753346",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 10,
+     "query": "Consolidated Statements of Cash Flows Item 8"
+    },
+    "id": "call_5793992158946753555",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "type": "function_result",
+    "name": "read_page",
+    "call_id": "call_5793992158946752510",
+    "result": "[tool result (filing text) removed for publication: 4316 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "read_page",
+    "call_id": "call_5793992158946752719",
+    "result": "[tool result (filing text) removed for publication: 1471 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "read_page",
+    "call_id": "call_5793992158946752928",
+    "result": "[tool result (filing text) removed for publication: 1736 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "read_page",
+    "call_id": "call_5793992158946753137",
+    "result": "[tool result (filing text) removed for publication: 2982 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "read_page",
+    "call_id": "call_5793992158946753346",
+    "result": "[tool result (filing text) removed for publication: 4 chars]"
+   },
+   {
+    "type": "function_result",
+    "name": "search_document",
+    "call_id": "call_5793992158946753555",
+    "result": "[tool result (filing text) removed for publication: 5325 chars]"
+   }
+  ],
+  "response_format": {
+   "type": "text",
+   "mime_type": "application/json",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "company": {
+      "type": "string"
+     },
+     "current_fy": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "period_end": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "period_end"
+      ],
+      "additionalProperties": false
+     },
+     "prior_fy": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "period_end": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "period_end"
+      ],
+      "additionalProperties": false
+     },
+     "fields": {
+      "type": "object",
+      "properties": {
+       "R1": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R2": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R3": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R4": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R5": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R6": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R7": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R8": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R9": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "R10": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages"
+        ],
+        "additionalProperties": false
+       },
+       "D1": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "inputs": {
+          "type": "object",
+          "properties": {
+           "R1": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R2": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "R1",
+           "R2"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages",
+         "inputs"
+        ],
+        "additionalProperties": false
+       },
+       "D2": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "inputs": {
+          "type": "object",
+          "properties": {
+           "R3": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R1": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "R3",
+           "R1"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages",
+         "inputs"
+        ],
+        "additionalProperties": false
+       },
+       "D3": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "inputs": {
+          "type": "object",
+          "properties": {
+           "R4": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R1": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "R4",
+           "R1"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages",
+         "inputs"
+        ],
+        "additionalProperties": false
+       },
+       "D4": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "inputs": {
+          "type": "object",
+          "properties": {
+           "R4": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R1": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R5": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R2": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "R4",
+           "R1",
+           "R5",
+           "R2"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages",
+         "inputs"
+        ],
+        "additionalProperties": false
+       },
+       "D5": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "inputs": {
+          "type": "object",
+          "properties": {
+           "R6": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R7": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "R6",
+           "R7"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages",
+         "inputs"
+        ],
+        "additionalProperties": false
+       },
+       "D6": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "answered",
+           "not_disclosed"
+          ]
+         },
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "enum": [
+           "USD_millions",
+           "percent",
+           "pp",
+           "count"
+          ]
+         },
+         "pages": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "inputs": {
+          "type": "object",
+          "properties": {
+           "R6": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R7": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "R1": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "R6",
+           "R7",
+           "R1"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "status",
+         "value",
+         "unit",
+         "pages",
+         "inputs"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "R1",
+       "R2",
+       "R3",
+       "R4",
+       "R5",
+       "R6",
+       "R7",
+       "R8",
+       "R9",
+       "R10",
+       "D1",
+       "D2",
+       "D3",
+       "D4",
+       "D5",
+       "D6"
+      ],
+      "additionalProperties": false
+     },
+     "analyst_note": {
+      "type": "string"
+     },
+     "note_pages": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     }
+    },
+    "required": [
+     "company",
+     "current_fy",
+     "prior_fy",
+     "fields",
+     "analyst_note",
+     "note_pages"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "generation_config": {
+   "thinking_level": "high",
+   "max_output_tokens": 8192
+  },
+  "tools": [
+   {
+    "type": "function",
+    "name": "search_document",
+    "description": "search document",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "doc": {
+       "type": "string"
+      },
+      "query": {
+       "type": "string"
+      },
+      "k": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "doc",
+      "query"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "read_page",
+    "description": "read page",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "doc": {
+       "type": "string"
+      },
+      "page": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "doc",
+      "page"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "calculator",
+    "description": "calculator",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "expression": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "expression"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ "started_utc": "2026-12-01T00:53:09.917107+00:00",
+ "status": "received",
+ "response": {
+  "status": "requires_action",
+  "created": "2026-12-01T00:53:16Z",
+  "id": "",
+  "model": "gemini-4-neon",
+  "output_text": "",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "Eq8GCqwGAVjVB3uhUIuG4FFiNmt0n+DsdMNfOWp996fcZZFXFswABdPVpxvpu9XLKnaCF8jJMXMtG2q9TWzRTqI0g1CZkInb9xOUAudUcDBePBf78C1Cq0S300vO0CipgUcBSTLyP1aeF8XCID180HGaHOqnD9u+qSlPDly35a78kXW8OoiLzm24o4jaSBTr4VRMJT1LbFkDeHUuCX50naqpQxH88S2HGm47J4mMpTpNsvFt1uj5+BRCTVWe4b7ngx9wdyDNHu1Vq8UMFLpgv7xAVjymJaOE9Zl7cgZpyBWPLlqoNGicEoEfcQZi9k4DVtWlTw2FCVqYDFU83pAZ2Fe4GvL/5IjaTCy8NmaJcys1MUoxsTRYsAQZH6fzuJpiS8swmUfOG9zNlX/2susgjdPj0gphPorZ8dOQyjguHVkaDmKl49cND8DyUvXh2FQO/3Pvge8Bu1KRCFgxUbkDWrJYUnlTao7kJGzygjcZCbaYLh+9QOpx8It6hJB7cnLcyp6rMW/XKIEZEBb5V+THNGYF+n1BxzuMjPKovy0mn97JYOLKJK64Hbv8lBh+uoAU5UHXmVyxr73VPeB0buWJT4xpKlxaJgenwwF4Q7bb+csq85FIIp51Z+nPpd9APNmUYGZFuo19n8b79QOhwjrKt0s4WPFp130fzbr8KIVuRlS6PLQzolzX3hnNxrFfBxGxy/yPxWWULD93ZGCfm6EYSFoQAkPk0hDkEgoJ42mW1p6VrtlR6tKrsnXJQh3N+KHaicOkXYrLIdlMfU3G7qajjO0TuzwUVigaszBensjXMg3w5QvmDpqqZcdT5dh28nc6EqIRwnMyaU+4vI0nkQrhZ3WTg30uQ/r4bGE1lHzQr6biPOGRhGrxpOSs4LLzto/q2vOgaemvY9E3G7C9CpxRFegcAg29hqnw58QZH9pojIY8yn0so3/Zrn0CF+wN1hH4F0lk4znmiuI56Mz0dLPrs0BpeVCaCzchpdilwJsxcK49FjJjJa2a/+I7OSaFbs+vWxlvCRRHY9i1//U2AQY45JRyO/nmVTmGmEOtkGKOKFngUASFTxkT/vJbbIuCAItpigQ=",
+    "type": "thought"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 27
+    },
+    "id": "call_11618127569876980691",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 31
+    },
+    "id": "call_11618127569876981134",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "page": 32
+    },
+    "id": "call_11618127569876981577",
+    "name": "read_page",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 10,
+     "query": "remaining performance obligations transaction price allocated unsatisfied"
+    },
+    "id": "call_11618127569876982020",
+    "name": "search_document",
+    "type": "function_call"
+   },
+   {
+    "arguments": {
+     "doc": "asana_10K_EXCERPT_MDA_financials",
+     "k": 10,
+     "query": "Revenue Recognition Deferred Revenue Note"
+    },
+    "id": "call_11618127569876982463",
+    "name": "search_document",
+    "type": "function_call"
+   }
+  ],
+  "updated": "2026-12-01T00:53:16Z",
+  "usage": {
+   "cached_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 10211
+    }
+   ],
+   "initial_input_tokens": 15219,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 15219
+    }
+   ],
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 203
+    }
+   ],
+   "total_cached_tokens": 10211,
+   "total_input_tokens": 15219,
+   "total_output_tokens": 203,
+   "total_thought_tokens": 216,
+   "total_tokens": 15638,
+   "total_tool_use_tokens": 0
+  },
+  "object": "interaction"
+ },
+ "latency_ms": 6223.24058400045,
+ "usage": {
+  "input": 5008,
+  "cached_input": 10211,
+  "output": 419
+ },
+ "tariff": "standard",
+ "usage_cost_usd": "0.02284065"
+}
